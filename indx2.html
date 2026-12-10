@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Simbol Pancasila — Game Edukasi PKN Kelas 4 SD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Layered Disney-Style Enchanted Nusantara Stage -->
+  <div class="stage-backdrop" aria-hidden="true">
+    <div class="bg-kingdom-image"></div>
+    <div class="bg-sunbeams"></div>
+    <div class="bg-gradient-veil"></div>
+    <div class="clouds-layer">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+  </div>
+
+  <!-- 60fps Magical Pixie Dust & Fireworks Canvas -->
+  <canvas id="magicCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main Game Shell -->
+  <div class="app-shell">
+    <!-- Floating Royal Storybook Top HUD -->
+    <header class="top-hud">
+      <button id="btnHomeBrand" class="brand-pill" type="button" title="Kembali ke Beranda Kerajaan">
+        <span class="brand-crest">🦅</span>
+        <span class="brand-text">
+          <strong>Petualangan Pancasila</strong>
+          <small>PKN Kelas 4 SD</small>
+        </span>
+      </button>
+
+      <div class="hud-stats">
+        <div class="stat-pill stat-score" title="Total Bintang Skor">
+          <span class="stat-icon">⭐</span>
+          <span id="hudScore">0</span>
+          <small>Bintang</small>
+        </div>
+
+        <div class="stat-pill stat-badges" title="Lencana Sila Terkumpul">
+          <span class="stat-icon">🏅</span>
+          <span id="hudBadges">0 / 5</span>
+          <small>Lencana</small>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btnToggleSpeech" class="icon-btn" type="button" title="Bacakan teks dengan suara Gara">
+          <span class="btn-emoji">🗣️</span>
+          <span class="btn-label">Suara Gara</span>
+        </button>
+        <button id="btnToggleMusic" class="icon-btn" type="button" title="Musik Peri Latar">
+          <span class="btn-emoji">🎵</span>
+          <span class="btn-label">Musik</span>
+        </button>
+        <button id="btnToggleMute" class="icon-btn" type="button" title="Matikan/Nyalakan Suara">
+          <span class="btn-emoji" id="muteEmoji">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Navigation Tabs when inside Game Modes -->
+    <nav id="modeNav" class="mode-nav is-hidden" aria-label="Navigasi Mode Permainan">
+      <button class="nav-pill" data-nav="home" type="button">🏰 Beranda</button>
+      <button class="nav-pill" data-nav="learn" type="button">📖 Jelajah Materi</button>
+      <button class="nav-pill" data-nav="puzzle" type="button">🛡️ Susun Perisai</button>
+      <button class="nav-pill" data-nav="quiz" type="button">⭐ Kuis Latihan</button>
+    </nav>
+
+    <!-- SCREEN 1: HOME / STORYBOOK ENTRANCE -->
+    <main id="screen-home" class="screen active">
+      <section class="hero-stage">
+        <div class="hero-left">
+          <div class="storybook-ribbon">✨ Edisi Negeri Garuda • Kelas 4 SD ✨</div>
+          <h1 class="hero-title">
+            Petualangan Ajaib<br />
+            <span>Makna Simbol Pancasila</span>
+          </h1>
+          <p class="hero-subtitle">
+            Ikuti petualangan seru bersama <strong>Gara si Garuda Muda</strong>! Pelajari arti
+            lima simbol pada perisai Garuda, susun perisai ajaibnya, dan taklukkan kuis bintang
+            untuk meraih gelar <em>Pahlawan Pancasila</em>!
+          </p>
+
+          <!-- Player Name Box -->
+          <div class="player-name-bar">
+            <label for="playerNameInput">Nama Petualang:</label>
+            <input
+              id="playerNameInput"
+              type="text"
+              maxlength="24"
+              placeholder="Ketik namamu di sini..."
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Mascot Greeting Card -->
+          <div class="gara-companion-card is-home">
+            <div class="gara-portrait-wrap">
+              <div class="gara-aura-ring"></div>
+              <img
+                src="assets/images/mascot-gara.jpg"
+                alt="Gara si Garuda Muda"
+                class="gara-portrait"
+              />
+              <span class="gara-sparkle s1">✦</span>
+              <span class="gara-sparkle s2">✦</span>
+            </div>
+            <div class="gara-bubble">
+              <div class="gara-name-tag">Gara si Garuda Muda</div>
+              <p id="homeGaraText">
+                "Halo teman hebat! Klik salah satu simbol di Perisai Garuda di samping, atau pilih
+                petualanganmu di bawah ini ya!"
+              </p>
+              <button id="btnHomeSpeak" class="mini-speak-btn" type="button">🔊 Dengarkan Gara</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="shield-showcase-card">
+            <div class="showcase-label">✨ Klik Simbol pada Perisai! ✨</div>
+            <div id="homeShieldContainer" class="shield-svg-wrap"></div>
+            <div id="homeShieldPreview" class="shield-preview-pill">
+              <strong>Garuda Pancasila</strong> — Klik Bintang, Rantai, Beringin, Banteng, atau Padi &amp; Kapas!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Enchanted Mode Cards -->
+      <section class="mode-cards-grid" aria-label="Pilih Mode Permainan">
+        <article class="mode-card card-learn">
+          <div class="mode-card-glow"></div>
+          <div class="mode-badge-top">Langkah 1</div>
+          <div class="mode-icon-circle">📖</div>
+          <h2>Jelajah Materi &amp; Lencana</h2>
+          <p>
+            Kenali rahasia bulu Garuda serta jelajahi 5 Dunia Simbol Pancasila lengkap dengan makna
+            dan contoh sikap sehari-hari!
+          </p>
+          <div class="mode-progress-row">
+            <span id="homeLearnProgress">0 / 5 Lencana Sila</span>
+          </div>
+          <button id="btnGoLearn" class="disney-btn btn-gold" type="button">
+            Mulai Belajar ✨
+          </button>
+        </article>
+
+        <article class="mode-card card-puzzle">
+          <div class="mode-card-glow"></div>
+          <div class="mode-badge-top">Langkah 2</div>
+          <div class="mode-icon-circle">🛡️</div>
+          <h2>Misi Susun Perisai Garuda</h2>
+          <p>
+            Seret dan pasangkan ke-5 simbol ke posisi Perisai Garuda yang benar, lalu cocokkan
+            makna rahasianya!
+          </p>
+          <div class="mode-progress-row">
+            <span id="homePuzzleStatus">Tantangan Interaktif</span>
+          </div>
+          <button id="btnGoPuzzle" class="disney-btn btn-ruby" type="button">
+            Main Susun Perisai 🛡️
+          </button>
+        </article>
+
+        <article class="mode-card card-quiz">
+          <div class="mode-card-glow"></div>
+          <div class="mode-badge-top">Langkah 3</div>
+          <div class="mode-icon-circle">⭐</div>
+          <h2>Kuis Bintang Nusantara</h2>
+          <p>
+            Jawab 15 soal latihan PKN Kelas 4 SD dengan bantuan Gara, kumpulkan kombo bintang,
+            dan raih Sertifikat Pahlawan!
+          </p>
+          <div class="mode-progress-row">
+            <span id="homeQuizBest">Skor Terbaik: 0 Bintang</span>
+          </div>
+          <button id="btnGoQuiz" class="disney-btn btn-emerald" type="button">
+            Mulai Kuis Latihan 🏆
+          </button>
+        </article>
+      </section>
+
+      <!-- Badge Shelf Footer -->
+      <section class="badge-shelf">
+        <div class="badge-shelf-title">Koleksi Lencana Sila Pancasila:</div>
+        <div id="homeBadgeShelf" class="badge-shelf-items"></div>
+        <button id="btnResetProgress" class="reset-link-btn" type="button">↺ Ulangi Kemajuan</button>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: INTERACTIVE LEARNING MODE (MATERI PKN) -->
+    <main id="screen-learn" class="screen">
+      <!-- World Selector Tabs -->
+      <div id="learnWorldTabs" class="world-tabs" role="tablist" aria-label="Pilih Materi"></div>
+
+      <!-- Content Stage -->
+      <div id="learnStage" class="learn-stage"></div>
+    </main>
+
+    <!-- SCREEN 3: MINI-GAME SUSUN PERISAI GARUDA -->
+    <main id="screen-puzzle" class="screen">
+      <div id="puzzleStage" class="puzzle-stage"></div>
+    </main>
+
+    <!-- SCREEN 4: KUIS LATIHAN BINTANG NUSANTARA -->
+    <main id="screen-quiz" class="screen">
+      <div id="quizStage" class="quiz-stage"></div>
+    </main>
+  </div>
+
+  <!-- Celebration Modal Overlay -->
+  <div id="celebrationModal" class="modal-overlay is-hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-sparkles">✨🏅✨</div>
+      <h2 id="modalTitle">Lencana Terbuka!</h2>
+      <p id="modalBody">Kamu berhasil memahami makna simbol Pancasila!</p>
+      <button id="modalCloseBtn" class="disney-btn btn-gold" type="button">Lanjutkan Petualangan!</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
